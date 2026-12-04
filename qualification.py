@@ -157,9 +157,5 @@ def qualification_dashboard(df, iqcd_doc, icons):
                    f'<div class="q-iqcd">{icons["star"]}<div><strong>Índice IQCD: {iqcd_text}</strong>'
                    '<span>Qualificação docente na escala de 0 a 5, com pesos por titulação.</span></div></div></section>')
     summary_card = _summary_table(df, campuses, colors, icons["building"])
-    footer = ('<footer class="q-footer"><div class="q-footer-left">'
-              '<strong>Universidade Federal do Tocantins</strong><span>Avenida NS 15, Quadra 109 Norte – '
-              'Plano Diretor Norte, Palmas – TO, 77001-090</span></div>'
-              '<div class="q-footer-right">Base de dados institucional</div></footer>')
     css = Path(__file__).with_name("qualification.css").read_text(encoding="utf-8")
-    return f'<style>{css}</style><div class="q-grid">{tit_card}{sex_card}{campus_card}{regime_card}{summary_card}</div>{footer}'
+    return f'<style>{css}</style><div class="q-grid">{tit_card}{sex_card}{campus_card}{regime_card}{summary_card}</div>'

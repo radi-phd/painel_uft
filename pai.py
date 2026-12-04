@@ -16,6 +16,15 @@ import plotly.graph_objects as go
 import streamlit as st
 from header_menu import align_sidebar_open_button
 from qualification import qualification_dashboard
+from campus_dashboard import campus_dashboard
+from lotacao_comparacao import lotacao_comparacao_dashboard
+from exercicio_regime import exercicio_regime_dashboard
+from regime_situacao import regime_situacao_dashboard
+from age_dashboard import render_age_dashboard
+from desvio_comparacao import render_comparacao
+from ingresso_perfil import render_ingresso_perfil
+from ingresso_unidades import render_ingresso_unidades
+from footer import FOOTER_HTML
 
 st.set_page_config(
     page_title="PROGRAD · UFT",
@@ -1008,8 +1017,12 @@ def carrega():
     df.attrs["duplicados"] = n_antes - len(df)
 
     df["DT_NASC"] = pd.to_datetime(df["DT_NASC"], dayfirst=True, errors="coerce")
-    hoje = pd.Timestamp.today()
-    df["IDADE"] = ((hoje - df["DT_NASC"]).dt.days / 365.25).round(1)
+    hoje = pd.Timestamp.today().normalize()
+    nascimento = df["DT_NASC"]
+    aniversario_pendente = ((nascimento.dt.month > hoje.month) |
+                            ((nascimento.dt.month == hoje.month) &
+                             (nascimento.dt.day > hoje.day)))
+    df["IDADE"] = hoje.year - nascimento.dt.year - aniversario_pendente.astype(int)
     df.loc[(df["IDADE"] > 100) | (df["IDADE"] < 14), "IDADE"] = np.nan
 
     conds  = [(df["IDADE"] >= lo) & (df["IDADE"] <= hi) for lo,hi,_ in FAIXAS]
@@ -1212,6 +1225,7 @@ with st.container():
 
 if df_f.empty:
     st.warning("⚠️ Nenhum registro com os filtros selecionados.")
+    st.markdown(FOOTER_HTML, unsafe_allow_html=True)
     st.stop()
 
 # ============================================================
@@ -1259,7 +1273,7 @@ st.markdown(
     + '</div><div class="krow-secondary">'
     + kpi("cake", idade_s, "Média Etária Institucional", "Média das idades informadas no quadro filtrado",
           unit="anos" if pd.notna(idade_v) else "", wide=True)
-    + kpi("warning", desvio_s, "Desvio de Lotação Observado", desvio_sub, wide=True)
+    + kpi("warning", desvio_s, "Divergência entre Câmpus", desvio_sub, wide=True)
     + '</div></section>',
     unsafe_allow_html=True
 )
@@ -1280,219 +1294,34 @@ with tab1:
         unsafe_allow_html=True,
     )
 with tab2:
-    sec("🗺️ Distribuição por Campus")
-    ca1,ca2 = st.columns(2)
-    with ca1:
-        cp = pct(df_f["CAMPUS"],"Campus").sort_values("Qtd",ascending=True)
-        fig = px.bar(cp,x="Qtd",y="Campus",orientation="h",text="Label",
-                     color="Qtd",color_continuous_scale=ESC_AZUL,height=420)
-        fig.update_traces(textposition="outside",textfont_size=11)
-        fig.update_layout(**BL,coloraxis_showscale=False,
-                          xaxis=dict(showgrid=True,gridcolor="#EEF2F8",
-                                     range=[0,cp["Qtd"].max()*1.32]))
-        card(fig)
-    with ca2:
-        heat = pd.crosstab(df_f["CAMPUS"],df_f["CATEGORIA"])
-        fig  = px.imshow(heat,text_auto=True,aspect="auto",
-                         color_continuous_scale=ESC_AZUL,height=420,
-                         labels=dict(x="Categoria",y="Campus",color="Qtd"))
-        fig.update_layout(**BL)
-        card(fig)
-
-    sec("🔥 Heatmap Campus × Titulação")
-    heat2    = pd.crosstab(df_f["CAMPUS"],df_f["TIT_GRUPO"])
-    cols_ord = [c for c in ORDEM_TIT if c in heat2.columns]
-    fig = px.imshow(heat2[cols_ord],text_auto=True,aspect="auto",
-                    color_continuous_scale=ESC_TEAL,height=460,
-                    labels=dict(x="Titulação",y="Campus",color="Qtd"))
-    fig.update_layout(**BL)
-    card(fig)
-
-    sec("🗂️ Lotação de Exercício — Top 20 Unidades")
-    lex = df_f["LOTAÇÃO_EXERCÍCIO"].value_counts().head(20).reset_index()
-    lex.columns = ["Unidade","Qtd"]
-    lex["%"]    = (lex["Qtd"]/lex["Qtd"].sum()*100).round(1)
-    lex["Label"]= lex["Qtd"].astype(str)+" ("+lex["%"].astype(str)+"%)"
-    lex = lex.sort_values("Qtd",ascending=True)
-    fig = px.bar(lex,x="Qtd",y="Unidade",orientation="h",text="Label",
-                 color="Qtd",color_continuous_scale=ESC_AZUL,height=580)
-    fig.update_traces(textposition="outside",textfont_size=10)
-    fig.update_layout(**BL,coloraxis_showscale=False,
-                      xaxis=dict(showgrid=True,gridcolor="#EEF2F8",
-                                 range=[0,lex["Qtd"].max()*1.3]),
-                      yaxis=dict(tickfont_size=10))
-    card(fig)
+    st.markdown(
+        campus_dashboard(df_f, {name: body_icon(name) for name in ("people", "building")}),
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        lotacao_comparacao_dashboard(df_f, {name: body_icon(name) for name in ("teacher", "tools")}),
+        unsafe_allow_html=True,
+    )
+    st.markdown(exercicio_regime_dashboard(df_f, body_icon("building")), unsafe_allow_html=True)
 
 with tab3:
-    sec("⚖️ Regime Jurídico")
-    r1,r2,r3 = st.columns(3)
-    with r1:
-        rg = pct(df_f["REGIME_JURIDICO"],"Regime")
-        fig = px.pie(rg,names="Regime",values="Qtd",hole=0.54,height=360,
-                     color_discrete_sequence=CATS)
-        fig.update_traces(texttemplate="<b>%{label}</b><br>%{value:,} (%{percent:.1%})",
-                          textposition="outside",textfont_size=10)
-        fig.update_layout(**BL)
-        card(fig)
-    with r2:
-        rcat = df_f.groupby(["REGIME_JURIDICO","CATEGORIA"]).size().reset_index(name="Qtd")
-        fig  = px.bar(rcat,x="REGIME_JURIDICO",y="Qtd",color="CATEGORIA",
-                      barmode="group",height=360,text_auto=True,
-                      color_discrete_map={"DOCENTE":P,"TÉCNICO":D},
-                      labels={"REGIME_JURIDICO":"Regime","Qtd":"Qtd"})
-        fig.update_layout(**BL,xaxis_tickangle=-30,
-                          legend=dict(orientation="h",y=-0.3,font_size=11))
-        card(fig)
-    with r3:
-        rtit = df_f.groupby(["REGIME_JURIDICO","TIT_GRUPO"]).size().reset_index(name="Qtd")
-        rtit["TIT_GRUPO"] = pd.Categorical(rtit["TIT_GRUPO"],categories=ORDEM_TIT,ordered=True)
-        fig = px.bar(rtit,x="REGIME_JURIDICO",y="Qtd",color="TIT_GRUPO",
-                     barmode="stack",height=360,text_auto=True,
-                     color_discrete_sequence=CATS,
-                     labels={"REGIME_JURIDICO":"Regime","Qtd":"Qtd","TIT_GRUPO":"Titulação"})
-        fig.update_layout(**BL,xaxis_tickangle=-30,
-                          legend=dict(orientation="h",y=-0.3,font_size=10))
-        card(fig)
-
-    sec("✅ Situação Funcional")
-    s1,s2 = st.columns([2,3])
-    with s1:
-        sit = pct(df_f["SITUAÇÃO"],"Situação")
-        fig = px.bar(sit.sort_values("Qtd"),x="Qtd",y="Situação",
-                     orientation="h",text="Label",
-                     color="Qtd",color_continuous_scale=ESC_AZUL,height=520)
-        fig.update_traces(textposition="outside",textfont_size=10)
-        fig.update_layout(**BL,coloraxis_showscale=False,
-                          xaxis=dict(showgrid=True,gridcolor="#EEF2F8",
-                                     range=[0,sit["Qtd"].max()*1.4]),
-                          yaxis=dict(tickfont_size=10))
-        card(fig)
-    with s2:
-        scat = df_f.groupby(["SITUAÇÃO","CATEGORIA"]).size().reset_index(name="Qtd")
-        scat = scat.merge(sit[["Situação","Qtd"]].rename(
-                    columns={"Situação":"SITUAÇÃO","Qtd":"Total"}),on="SITUAÇÃO")
-        scat = scat.sort_values("Total",ascending=False)
-        fig  = px.bar(scat,x="Qtd",y="SITUAÇÃO",color="CATEGORIA",
-                      orientation="h",barmode="group",height=520,text_auto=True,
-                      color_discrete_map={"DOCENTE":P,"TÉCNICO":D},
-                      labels={"SITUAÇÃO":"Situação","Qtd":"Qtd"})
-        fig.update_layout(**BL,legend=dict(orientation="h",y=-0.1,font_size=12),
-                          yaxis=dict(tickfont_size=10))
-        card(fig)
+    st.markdown(
+        regime_situacao_dashboard(df_f, {name: body_icon(name) for name in ("scale", "check")}),
+        unsafe_allow_html=True,
+    )
 
 with tab4:
-    df_id = df_f.dropna(subset=["IDADE"])
-    sec("📈 Distribuição de Idades")
-    e1,e2 = st.columns(2)
-    with e1:
-        fig = px.histogram(df_id,x="IDADE",nbins=25,color="CATEGORIA",
-                           barmode="overlay",height=360,opacity=0.75,marginal="rug",
-                           color_discrete_map={"DOCENTE":P,"TÉCNICO":D},
-                           labels={"IDADE":"Idade (anos)"})
-        fig.update_layout(**BL,bargap=0.05,
-                          legend=dict(orientation="h",y=-0.2,font_size=12),
-                          xaxis=dict(showgrid=True,gridcolor="#EEF2F8"))
-        card(fig)
-    with e2:
-        fig = px.box(df_id,x="CATEGORIA",y="IDADE",color="CATEGORIA",
-                     points="outliers",height=360,
-                     color_discrete_map={"DOCENTE":P,"TÉCNICO":D},
-                     labels={"IDADE":"Idade","CATEGORIA":"Categoria"})
-        fig.update_layout(**BL,showlegend=False)
-        card(fig)
-
-    sec("📊 Faixas Etárias")
-    e3,e4 = st.columns(2)
-    with e3:
-        fx = df_id["FAIXA"].value_counts().reindex(ORD_FXAS).dropna().reset_index()
-        fx.columns = ["Faixa","Qtd"]
-        fx["%"]    = (fx["Qtd"]/fx["Qtd"].sum()*100).round(1)
-        fx["Label"]= fx["Qtd"].astype(str)+" ("+fx["%"].astype(str)+"%)"
-        fig = px.bar(fx,x="Faixa",y="Qtd",text="Label",
-                     color="Qtd",color_continuous_scale=ESC_TEAL,height=340)
-        fig.update_traces(textposition="outside",textfont_size=12)
-        fig.update_layout(**BL,coloraxis_showscale=False,
-                          yaxis=dict(showgrid=True,gridcolor="#EEF2F8",
-                                     range=[0,fx["Qtd"].max()*1.18]))
-        card(fig)
-    with e4:
-        fxcat = df_id.groupby(["FAIXA","CATEGORIA"]).size().reset_index(name="Qtd")
-        fxcat["FAIXA"] = pd.Categorical(fxcat["FAIXA"],categories=ORD_FXAS,ordered=True)
-        fig = px.bar(fxcat.sort_values("FAIXA"),x="FAIXA",y="Qtd",color="CATEGORIA",
-                     barmode="group",height=340,text_auto=True,
-                     color_discrete_map={"DOCENTE":P,"TÉCNICO":D},
-                     labels={"FAIXA":"Faixa Etária","Qtd":"Quantidade"})
-        fig.update_layout(**BL,legend=dict(orientation="h",y=-0.2,font_size=12))
-        card(fig)
-
-    sec("📋 Estatísticas por Categoria")
-    stats = (df_id.groupby("CATEGORIA")["IDADE"]
-             .agg(Contagem="count",Mínima="min",Mediana="median",Média="mean",Máxima="max")
-             .round(1).reset_index())
-    st.dataframe(stats,use_container_width=True,hide_index=True)
+    render_age_dashboard(df_f)
 
 with tab5:
-    sec("⚠️ Desvio de Lotação (campus oficial ≠ campus vinculado)")
-    st.caption("Compara o campus das duas lotações. Registros em que uma das lotações não "
-               "indica um campus específico (ex.: \"Coordenação Acadêmica - CORDAC\", "
-               "\"Universidade Federal do Tocantins\") entram como **Não avaliável**.")
-    d1,d2 = st.columns([1,2])
-    with d1:
-        status = np.select([~df_f["DESVIO_AVAL"], df_f["DESVIO"]],
-                           ["Não avaliável","Com desvio"], default="Sem desvio")
-        dv = pct(pd.Series(status),"Status")
-        fig = px.pie(dv,names="Status",values="Qtd",hole=0.58,height=320,
-                     color="Status",color_discrete_map={"Com desvio":AL,"Sem desvio":VD,
-                                                        "Não avaliável":BD})
-        fig.update_traces(texttemplate="<b>%{label}</b><br>%{value:,} (%{percent:.1%})",
-                          textposition="outside",textfont_size=12)
-        fig.update_layout(**BL)
-        card(fig)
-    with d2:
-        dc = (df_f[df_f["DESVIO"]].groupby("CAMPUS").size()
-              .reset_index(name="Com Desvio")
-              .merge(df_f[df_f["DESVIO_AVAL"]].groupby("CAMPUS").size()
-                     .reset_index(name="Total"),on="CAMPUS"))
-        dc["% Desvio"] = (dc["Com Desvio"]/dc["Total"]*100).round(1)
-        dc = dc.sort_values("% Desvio",ascending=True)
-        fig = px.bar(dc,x="% Desvio",y="CAMPUS",orientation="h",
-                     text="% Desvio",color="% Desvio",height=320,
-                     color_continuous_scale=[[0,VD],[0.4,D],[1,AL]],
-                     labels={"CAMPUS":"Campus","% Desvio":"% com Desvio"})
-        fig.update_traces(texttemplate="%{text}%",textposition="outside",textfont_size=11)
-        fig.update_layout(**BL,coloraxis_showscale=False,
-                          xaxis=dict(range=[0,max(dc["% Desvio"].max()*1.3,1)],
-                                     showgrid=True,gridcolor="#EEF2F8"))
-        if dc.empty: st.info("Nenhum desvio de lotação nos filtros selecionados.")
-        else: card(fig)
-
-    sec("🚪 Forma de Ingresso & Carga Horária")
-    i1,i2,i3 = st.columns(3)
-    with i1:
-        ig = pct(df_f["INGRESSO_GRUPO"],"Ingresso")
-        fig = px.pie(ig,names="Ingresso",values="Qtd",hole=0.54,height=340,
-                     color_discrete_sequence=CATS)
-        fig.update_traces(texttemplate="<b>%{label}</b><br>%{value:,} (%{percent:.1%})",
-                          textposition="outside",textfont_size=10)
-        fig.update_layout(**BL)
-        card(fig)
-    with i2:
-        igc = df_f.groupby(["INGRESSO_GRUPO","CATEGORIA"]).size().reset_index(name="Qtd")
-        fig = px.bar(igc,x="INGRESSO_GRUPO",y="Qtd",color="CATEGORIA",
-                     barmode="group",height=340,text_auto=True,
-                     color_discrete_map={"DOCENTE":P,"TÉCNICO":D},
-                     labels={"INGRESSO_GRUPO":"Ingresso","Qtd":"Qtd"})
-        fig.update_layout(**BL,xaxis_tickangle=-25,
-                          legend=dict(orientation="h",y=-0.3,font_size=11))
-        card(fig)
-    with i3:
-        chg = pct(df_f["CARGA_GRUPO"],"Carga")
-        fig = px.pie(chg,names="Carga",values="Qtd",hole=0.54,height=340,
-                     color_discrete_sequence=CATS,title="Carga Horária")
-        fig.update_traces(texttemplate="<b>%{label}</b><br>%{value:,} (%{percent:.1%})",
-                          textposition="outside",textfont_size=10)
-        fig.update_layout(**BL,title_font=dict(size=13,family="Lora,serif"))
-        card(fig)
+    st.caption(
+        "A comparação usa os câmpus identificados nas lotações oficial e vinculada. "
+        "Diferenças são divergências cadastrais a verificar; a base não informa o câmpus "
+        "de ingresso nem permite identificar desvio de função ou mudança desde o ingresso."
+    )
+    render_comparacao(df_f)
+    render_ingresso_perfil(df_f)
+    render_ingresso_unidades(df_f, extrai_campus, CAMPUS_INDEF)
 
 with tab6:
     sec("📄 Base Consolidada Filtrada")
@@ -1533,3 +1362,5 @@ with tab6:
         dup = df_raw.attrs.get("duplicados", 0)
         st.info(f"📁 `perfil.xlsx` · {total:,} registros filtrados"
                 + (f" · {dup} linhas duplicadas removidas" if dup else ""))
+
+st.markdown(FOOTER_HTML, unsafe_allow_html=True)
