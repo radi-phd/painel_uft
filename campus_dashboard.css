@@ -1,0 +1,22 @@
+/* Complementa os cartões compartilhados com a aba de qualificação. */
+.lc-composition { grid-column: span 6; }
+.lc-exercises { grid-column: span 6; }
+.lc-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 16px 0 3px; color: #647b96; font-size: 10px; }
+.lc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lc-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.lc-campus-row { padding-top: 14px; }
+.lc-row-top, .lc-unit-label { display: flex; align-items: baseline; gap: 8px; color: #183650; font-size: 11px; line-height: 1.4; }
+.lc-row-top strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lc-row-top > span { flex: 0 0 auto; color: #647b96; }
+.lc-stack { display: flex; overflow: hidden; width: 100%; height: 9px; margin-top: 6px; border-radius: 999px; background: #edf2f7; }
+.lc-stack span { height: 100%; }
+.lc-detail { margin-top: 5px; color: #647b96; font-size: 10px; line-height: 1.5; }
+.lc-unit-list { display: grid; gap: 14px; padding-top: 17px; }
+.lc-unit-label strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lc-rank { flex: 0 0 auto; color: #94a3b8; font-weight: 700; }
+.lc-unit-value { flex: 0 0 auto; font-weight: 700; white-space: nowrap; }
+.lc-unit-value small { color: #647b96; font-size: 10px; font-weight: 400; }
+.lc-unit-track { height: 7px; overflow: hidden; margin-top: 6px; border-radius: 999px; background: #edf2f7; }
+.lc-unit-track span { display: block; height: 100%; border-radius: inherit; background: #0369a1; }
+@media (max-width: 850px) { .lc-composition, .lc-exercises { grid-column: 1 / -1; } }
+@media (max-width: 360px) { .lc-unit-label { flex-wrap: wrap; } }

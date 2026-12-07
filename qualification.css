@@ -240,25 +240,6 @@
 .q-table .q-summary-total .q-table-doctors { color: #4f46e5; }
 .q-table .q-summary-total .q-table-masters { color: #b45309; }
 .q-table .q-summary-total .q-table-de { color: #008566; }
-.q-footer {
-  grid-column: 1 / -1;
-  box-sizing: border-box;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  width: 100%;
-  margin-top: 18px;
-  padding: 16px 20px;
-  border-top: 1px solid #dce4ed;
-  background: #fff;
-  color: #647b96;
-  font-size: 11px;
-  line-height: 1.5;
-}
-.q-footer-left, .q-footer-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.q-footer strong { color: #002b49; }
 @media (max-width: 1050px) {
   .q-tit, .q-sex, .q-campus, .q-regime { grid-column: span 6; }
   .q-campus-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -273,7 +254,6 @@
   .q-gender-body { gap: 16px; padding: 22px 0; }
   .q-summary { grid-column: 1; padding: 0; }
   .q-summary .q-head { padding: 16px; }
-  .q-footer { grid-column: 1; padding: 14px 16px; }
 }
 @media (max-width: 360px) {
   .q-legend { flex-basis: 100%; max-width: none; }
