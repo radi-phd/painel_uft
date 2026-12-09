@@ -1,6 +1,7 @@
 """Distribuições da forma de ingresso entre os servidores filtrados."""
 
 from html import escape
+from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -10,17 +11,7 @@ import streamlit as st
 CORES = ["#002b49", "#008566", "#f3a61e", "#0369a1", "#6366f1",
          "#a16207", "#f43f5e", "#94a3b8", "#7c3aed"]
 
-ESTILO = """
-<style>
-.ing-card-head { border-bottom: 1px solid #edf1f5; padding-bottom: 12px; }
-.ing-card-title { color: #002b49; font-size: 14px; font-weight: 700; }
-.ing-card-subtitle { color: #8094ad; font-size: 11px; margin-top: 4px; line-height: 1.5; }
-[data-testid="stVerticalBlockBorderWrapper"]:has(.ing-card-head) {
-  background: #fff; border: 1px solid #dce4ed; border-radius: 11px;
-  box-shadow: 0 1px 3px rgba(15, 42, 65, .06);
-}
-</style>
-"""
+ESTILO = "<style>" + (Path(__file__).parent / "css" / "ingresso_perfil.css").read_text(encoding="utf-8") + "</style>"
 
 
 def _heading(title, subtitle):

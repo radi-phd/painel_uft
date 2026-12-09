@@ -32,21 +32,8 @@ def _comparison(df, column, title, subtitle, icon):
 
 def regime_situacao_dashboard(df, icons):
     """Retorna comparações sem repetir totais gerais já exibidos no painel."""
-    css = Path(__file__).with_name("qualification.css").read_text(encoding="utf-8")
-    extra_css = """
-    .rs-card { grid-column: span 6; }
-    .rs-table-wrap { width: 100%; overflow-x: auto; }
-    .rs-table { width: 100%; border-collapse: collapse; color: #183650; font-size: 12px; }
-    .rs-table th, .rs-table td { padding: 12px 8px; border-bottom: 1px solid #edf1f5; }
-    .rs-table thead th { color: #647b96; font-size: 10px; text-transform: uppercase; }
-    .rs-table th:first-child { text-align: left; overflow-wrap: anywhere; }
-    .rs-table td { text-align: center; white-space: nowrap; }
-    .rs-table td strong, .rs-table td span { display: block; }
-    .rs-table td strong { color: #002b49; }
-    .rs-table td span { color: #8094ad; font-size: 10px; margin-top: 3px; }
-    .rs-note { grid-column: 1 / -1; color: #64748b; font-size: 11px; line-height: 1.5; }
-    @media (max-width: 800px) { .rs-card { grid-column: 1 / -1; } }
-    """
+    css = (Path(__file__).parent / "css" / "qualification.css").read_text(encoding="utf-8")
+    extra_css = (Path(__file__).parent / "css" / "regime_situacao.css").read_text(encoding="utf-8")
     regime = _comparison(df, "REGIME_JURIDICO", "Regime Jurídico por Categoria",
                          "Vínculos de docentes e técnicos", icons["scale"])
     situacao = _comparison(df, "SITUAÇÃO", "Situação Funcional por Categoria",

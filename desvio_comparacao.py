@@ -1,6 +1,7 @@
 """Indicadores da comparação dos câmpus de lotação oficial e vinculada."""
 
 from html import escape
+from pathlib import Path
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -84,15 +85,7 @@ def _campus_figure(summary):
 
 def render_comparacao(df):
     """Apresenta números e taxas a partir do quadro já filtrado."""
-    st.markdown("""<style>
-    .age-card-head { border-bottom: 1px solid #edf1f5; padding-bottom: 12px; }
-    .age-card-title { color: #002b49; font-size: 14px; font-weight: 700; }
-    .age-card-subtitle { color: #8094ad; font-size: 11px; margin-top: 4px; line-height: 1.5; }
-    [data-testid="stVerticalBlockBorderWrapper"]:has(.age-card-head) {
-      background: #fff; border: 1px solid #dce4ed; border-radius: 11px;
-      box-shadow: 0 1px 3px rgba(15,42,65,.06);
-    }
-    </style>""", unsafe_allow_html=True)
+    st.markdown("<style>" + (Path(__file__).parent / "css" / "desvio_comparacao.css").read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
     evaluable = df["DESVIO_AVAL"].fillna(False).astype(bool)
     different = evaluable & df["DESVIO"].fillna(False).astype(bool)
     n_evaluable, n_different = int(evaluable.sum()), int(different.sum())

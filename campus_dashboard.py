@@ -70,6 +70,6 @@ def campus_dashboard(df, icons):
         + '<div class="q-foot">Percentuais calculados sobre todos os servidores filtrados, inclusive os fora das 10 primeiras unidades.</div></section>'
     )
     root = Path(__file__).parent
-    css = (root / "qualification.css").read_text(encoding="utf-8")
-    css += (root / "campus_dashboard.css").read_text(encoding="utf-8")
+    css = (root / "css" / "qualification.css").read_text(encoding="utf-8")
+    css += (root / "css" / "campus_dashboard.css").read_text(encoding="utf-8")
     return f'<style>{css}</style><div class="q-grid lc-grid">{composition}{exercises}</div>'

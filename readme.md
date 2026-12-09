@@ -6,7 +6,7 @@ Painel analítico da Pró-Reitoria de Graduação da Universidade Federal do Toc
 
 O painel apresenta os dados de forma interativa, permitindo combinar filtros e acompanhar automaticamente os indicadores e gráficos relacionados ao perfil funcional, acadêmico e institucional dos servidores.
 
-Os dados são carregados a partir do arquivo `perfil.xlsx`, considerando as abas de docentes e técnicos. Durante o carregamento, o painel consolida as categorias, remove registros duplicados, calcula a idade e cria classificações para titulação, campus, forma de ingresso e carga horária.
+Os dados são carregados a partir do arquivo `data/perfil.xlsx`, considerando as abas de docentes e técnicos. Durante o carregamento, o painel consolida as categorias, remove registros duplicados, calcula a idade e cria classificações para titulação, campus, forma de ingresso e carga horária.
 
 ## Principais funcionalidades
 
@@ -58,6 +58,8 @@ O arquivo `gerar_relatorio.py` automatiza a abertura do painel e gera uma versã
 
 - `pai.py` – aplicação principal do painel.
 - `header_menu.py` – ajuste do posicionamento do controle de abertura da barra lateral.
-- `perfil.xlsx` – base de dados utilizada pelo painel.
+- `data/perfil.xlsx` – base de dados utilizada pelo painel.
+- `css/` – estilos do painel, incluindo regras de responsividade.
+- `assets/` – imagens utilizadas pelo painel.
 - `gerar_relatorio.py` – geração automatizada de PDF e imagem. (Em desenvolvimento)
 - `iniciar_dashboard.bat` – atalho para iniciar o painel no Windows.

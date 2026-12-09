@@ -1,0 +1,14 @@
+
+    .rs-card { grid-column: span 6; }
+    .rs-table-wrap { width: 100%; overflow-x: auto; }
+    .rs-table { width: 100%; border-collapse: collapse; color: #183650; font-size: 12px; }
+    .rs-table th, .rs-table td { padding: 12px 8px; border-bottom: 1px solid #edf1f5; }
+    .rs-table thead th { color: #647b96; font-size: 10px; text-transform: uppercase; }
+    .rs-table th:first-child { text-align: left; overflow-wrap: anywhere; }
+    .rs-table td { text-align: center; white-space: nowrap; }
+    .rs-table td strong, .rs-table td span { display: block; }
+    .rs-table td strong { color: #002b49; }
+    .rs-table td span { color: #8094ad; font-size: 10px; margin-top: 3px; }
+    .rs-note { grid-column: 1 / -1; color: #64748b; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 800px) { .rs-card { grid-column: 1 / -1; } }
+    
