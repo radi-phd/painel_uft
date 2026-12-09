@@ -1,0 +1,5 @@
+
+    .lc-check-card { grid-column: span 6; }
+    .lc-check-note { grid-column: 1 / -1; color: #64748b; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 800px) { .lc-check-card { grid-column: 1 / -1; } }
+    

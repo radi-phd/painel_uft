@@ -1,6 +1,7 @@
 """Unidades por ingresso e disponibilidade dos câmpus de lotação."""
 
 from html import escape
+from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -94,15 +95,7 @@ def _quality_chart(counts):
 
 def render_ingresso_unidades(df, extrai_campus, campus_indef):
     """Desenha os indicadores usando a base após a aplicação dos filtros."""
-    st.markdown("""<style>
-.iu-card-head { border-bottom: 1px solid #edf1f5; padding-bottom: 12px; }
-.iu-card-title { color: #002b49; font-size: 14px; font-weight: 700; }
-.iu-card-subtitle { color: #8094ad; font-size: 11px; margin-top: 4px; line-height: 1.5; }
-[data-testid="stVerticalBlockBorderWrapper"]:has(.iu-card-head) {
-  background: #fff; border: 1px solid #dce4ed; border-radius: 11px;
-  box-shadow: 0 1px 3px rgba(15,42,65,.06);
-}
-</style>""", unsafe_allow_html=True)
+    st.markdown("<style>" + (Path(__file__).parent / "css" / "ingresso_unidades.css").read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
 
     with st.container(border=True):
         _heading("Principais unidades de exercício por forma de ingresso",

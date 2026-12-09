@@ -1,6 +1,7 @@
 """Visualizações do perfil etário para os registros filtrados do painel."""
 
 from html import escape
+from pathlib import Path
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -12,25 +13,7 @@ TITULACOES = ["Pós-Doutorado", "Doutorado", "Mestrado", "Especialização",
 CORES = ["#002b49", "#008566", "#f3a61e", "#0369a1", "#6366f1",
          "#a16207", "#f43f5e", "#94a3b8"]
 
-ESTILO = """
-<style>
-.age-card-head { border-bottom: 1px solid #edf1f5; padding-bottom: 12px; }
-.age-card-title { color: #002b49; font-size: 14px; font-weight: 700; }
-.age-card-subtitle { color: #8094ad; font-size: 11px; margin-top: 4px; line-height: 1.5; }
-[data-testid="stVerticalBlockBorderWrapper"]:has(.age-card-head) {
-  background: #fff; border: 1px solid #dce4ed; border-radius: 11px;
-  box-shadow: 0 1px 3px rgba(15,42,65,.06);
-}
-.age-note { color: #64748b; font-size: 11px; line-height: 1.5; }
-.age-table { width: 100%; border-collapse: collapse; color: #183650; font-size: 12px; }
-.age-table th, .age-table td { padding: 12px 8px; border-bottom: 1px solid #edf1f5; text-align: center; }
-.age-table th:first-child { text-align: left; }
-.age-table thead th { color: #647b96; font-size: 10px; text-transform: uppercase; }
-.age-table tbody th { color: #002b49; }
-.age-table tbody tr:last-child th, .age-table tbody tr:last-child td { border-bottom: 0; }
-.age-table-wrap { overflow-x: auto; }
-</style>
-"""
+ESTILO = "<style>" + (Path(__file__).parent / "css" / "age_dashboard.css").read_text(encoding="utf-8") + "</style>"
 
 
 def _heading(title, subtitle):

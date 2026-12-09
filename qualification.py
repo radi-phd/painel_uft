@@ -157,5 +157,5 @@ def qualification_dashboard(df, iqcd_doc, icons):
                    f'<div class="q-iqcd">{icons["star"]}<div><strong>Índice IQCD: {iqcd_text}</strong>'
                    '<span>Qualificação docente na escala de 0 a 5, com pesos por titulação.</span></div></div></section>')
     summary_card = _summary_table(df, campuses, colors, icons["building"])
-    css = Path(__file__).with_name("qualification.css").read_text(encoding="utf-8")
+    css = (Path(__file__).parent / "css" / "qualification.css").read_text(encoding="utf-8")
     return f'<style>{css}</style><div class="q-grid">{tit_card}{sex_card}{campus_card}{regime_card}{summary_card}</div>'

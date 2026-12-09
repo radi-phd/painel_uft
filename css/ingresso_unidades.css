@@ -1,0 +1,8 @@
+
+.iu-card-head { border-bottom: 1px solid #edf1f5; padding-bottom: 12px; }
+.iu-card-title { color: #002b49; font-size: 14px; font-weight: 700; }
+.iu-card-subtitle { color: #8094ad; font-size: 11px; margin-top: 4px; line-height: 1.5; }
+[data-testid="stVerticalBlockBorderWrapper"]:has(.iu-card-head) {
+  background: #fff; border: 1px solid #dce4ed; border-radius: 11px;
+  box-shadow: 0 1px 3px rgba(15,42,65,.06);
+}

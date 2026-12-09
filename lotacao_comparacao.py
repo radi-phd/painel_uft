@@ -27,12 +27,8 @@ def _comparison_card(df, category, title, icon):
 
 def lotacao_comparacao_dashboard(df, icons):
     """Exibe contagens sem tratar ausência de informação como concordância."""
-    css = Path(__file__).with_name("qualification.css").read_text(encoding="utf-8")
-    style = """
-    .lc-check-card { grid-column: span 6; }
-    .lc-check-note { grid-column: 1 / -1; color: #64748b; font-size: 11px; line-height: 1.5; }
-    @media (max-width: 800px) { .lc-check-card { grid-column: 1 / -1; } }
-    """
+    css = (Path(__file__).parent / "css" / "qualification.css").read_text(encoding="utf-8")
+    style = (Path(__file__).parent / "css" / "lotacao_comparacao.css").read_text(encoding="utf-8")
     note = ('<div class="lc-check-note">Comparação cadastral entre câmpus identificados nos campos '
             'de lotação oficial e vinculada. As barras usam o total filtrado de cada categoria; '
             'registros sem câmpus identificável em pelo menos um dos campos são não avaliáveis. '
