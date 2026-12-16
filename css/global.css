@@ -297,19 +297,33 @@ html, body, [class*="css"] {
 [data-testid="stSidebar"] [data-testid="stToggle"] label,
 [data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input[role="switch"]),
 [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] [data-testid="stCheckbox"] label {
-    padding: 8px 6px;
-    background: #152E45;
-    border: 1px solid #3B5065;
+    padding: 5px 7px;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid rgba(203, 213, 225, .12);
     border-radius: 8px;
     width: 100%;
-    gap: 5px;
+    gap: 6px;
+    align-items: center;
+    transition: background-color .15s ease, border-color .15s ease;
 }
 
 [data-testid="stSidebar"] [data-testid="stToggle"] label:has(input:checked),
 [data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input[role="switch"]:checked),
 [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] [data-testid="stCheckbox"] label:has(input:checked) {
-    background: #005D50;
-    border-color: #008566;
+    background: rgba(255, 255, 255, .07);
+    border-color: rgba(203, 213, 225, .18);
+}
+
+[data-testid="stSidebar"] [data-testid="stToggle"] label:hover,
+[data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input[role="switch"]):hover,
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] [data-testid="stCheckbox"] label:hover {
+    background: rgba(255, 255, 255, .10);
+}
+
+[data-testid="stSidebar"] [data-testid="stToggle"] label:has(input:focus-visible),
+[data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input[role="switch"]:focus-visible) {
+    outline: 2px solid #6EE7B7;
+    outline-offset: 2px;
 }
 
 [data-testid="stSidebar"] [data-testid="stToggle"] label:has(input:checked) > div:first-of-type,
@@ -327,9 +341,27 @@ html, body, [class*="css"] {
 }
 
 [data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:has(input[role="switch"], [data-testid="stCheckbox"]) > :is([data-testid="stColumn"], [data-testid="column"]) {
-    flex: 1 1 0 !important;
-    width: calc(50% - 4px) !important;
+    flex: 0 1 124px !important;
+    width: calc((100% - 8px) / 2) !important;
+    max-width: 124px !important;
     min-width: 0 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] [data-testid="stToggle"] label,
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] [data-testid="stCheckbox"] label:has(input[role="switch"]) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    white-space: nowrap;
+}
+
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] [data-testid="stToggle"] label p,
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] [data-testid="stCheckbox"] label:has(input[role="switch"]) p {
+    font-family: 'Inter', sans-serif;
+    font-size: .75rem !important;
+    font-weight: 500;
+    letter-spacing: .005em;
 }
 
 [data-testid="stSidebar"] .uft-filter-heading {
